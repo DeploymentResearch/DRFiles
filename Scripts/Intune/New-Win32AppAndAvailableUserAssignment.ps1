@@ -7,9 +7,9 @@
 .LINK
     https://github.com/DeploymentResearch/DRFiles
 .LINK
-    https://www.linkedin.com/in/jarwidmark
+    
 .NOTES
-    Author:  Johan Arwidmark / deploymentresearch.com
+    Author:  Andrew Johnson / deploymentresearch.com
     Credits: Uses the IntuneWin32App module by Nickolaj Andersen
     License: MIT. Provided as is, without warranty of any kind.
              Use at your own risk. Shared in the spirit of community learning.
