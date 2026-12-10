@@ -1,22 +1,43 @@
-﻿<#
+<#
 .SYNOPSIS
-    Removes leftover unattend.xml files after an Autopilot test deployment.
+    Removes leftover unattend.xml files after Windows Autopilot or OSD.
+
 .DESCRIPTION
-    Deletes unattend.xml from the Panther and Sysprep folders so the file does not interfere
-    with the next OOBE run.
+    Checks the Panther and Sysprep folders for unattend.xml and deletes any copy found.
+    Writes a line for each file deleted, and an error message if a delete fails.
+
 .LINK
     https://github.com/DeploymentResearch/DRFiles
+
 .LINK
     https://www.linkedin.com/in/jarwidmark
-.NOTES
-    Author:  Johan Arwidmark / deploymentresearch.com
-    License: MIT. Provided as is, without warranty of any kind.
-             Use at your own risk. Shared in the spirit of community learning.
-    Version: 1.0.0
 
+.NOTES
+    Author: Johan Arwidmark / deploymentresearch.com
+
+    License: MIT
+    This script is provided "as is" without warranty of any kind, express or implied.
+
+    Version: 1.1
     Change history:
-      1.0.0 - 2020-11-09 - Initial release
+    1.0 - Initial version
+    1.1 - Added try/catch error handling and Write-Host output for deleted files
 #>
 
-If (Test-Path "C:\Windows\Panther\unattend.xml" ){Remove-Item "C:\Windows\Panther\unattend.xml" -Force } 
-If (Test-Path "C:\Windows\System32\Sysprep\unattend.xml" ){Remove-Item "C:\Windows\System32\Sysprep\unattend.xml" -Force } 
+# Unattend files to remove
+$UnattendFiles = @(
+    "C:\Windows\Panther\unattend.xml"
+    "C:\Windows\System32\Sysprep\unattend.xml"
+)
+
+foreach ($File in $UnattendFiles) {
+    try {
+        if (Test-Path -Path $File) {
+            Remove-Item -Path $File -Force -ErrorAction Stop
+            Write-Host "Found and deleted: $File"
+        }
+    }
+    catch {
+        Write-Host "Failed to delete $File. Error: $($_.Exception.Message)"
+    }
+}
