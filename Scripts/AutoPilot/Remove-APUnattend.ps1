@@ -5,7 +5,8 @@
 .DESCRIPTION
     Checks every location in the Windows implicit answer file search order (installed OS)
     for Unattend.xml and Autounattend.xml, and deletes any copy found. Also removes the
-    UnattendFile registry value if present, and warns about answer files on removable media.
+    UnattendFile and UnattendCreatedUser registry values if present, and warns about
+    answer files on removable media.
     Writes a line for each item removed, and an error message if a removal fails.
 
 .LINK
@@ -20,12 +21,13 @@
     License: MIT
     This script is provided "as is" without warranty of any kind, express or implied.
 
-    Version: 1.2
+    Version: 1.3
     Change history:
     1.0 - Initial version
     1.1 - Added try/catch error handling and Write-Host output for deleted files
     1.2 - Added Panther\Unattend folder, Autounattend.xml variants, system drive root,
           UnattendFile registry value, and removable media check
+    1.3 - Added removal of the UnattendCreatedUser OOBE registry value
 #>
 
 # Folders to check, in Windows implicit search order
@@ -45,6 +47,10 @@ $FileNames = @(
 # Registry value that can point Setup to an answer file anywhere
 $SetupKey = "HKLM:\SYSTEM\Setup"
 $UnattendValue = "UnattendFile"
+
+# OOBE flag that skips the account page (set by some unattend RunSynchronous commands)
+$OOBEKey = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Setup\OOBE"
+$OOBEValue = "UnattendCreatedUser"
 
 # Delete answer files
 foreach ($Folder in $Folders) {
@@ -73,6 +79,17 @@ try {
 }
 catch {
     Write-Host "Failed to delete registry value $SetupKey\$UnattendValue. Error: $($_.Exception.Message)"
+}
+
+# Remove the UnattendCreatedUser OOBE flag
+try {
+    if (Get-ItemProperty -Path $OOBEKey -Name $OOBEValue -ErrorAction SilentlyContinue) {
+        Remove-ItemProperty -Path $OOBEKey -Name $OOBEValue -Force -ErrorAction Stop
+        Write-Host "Deleted registry value: $OOBEKey\$OOBEValue"
+    }
+}
+catch {
+    Write-Host "Failed to delete registry value $OOBEKey\$OOBEValue. Error: $($_.Exception.Message)"
 }
 
 # Warn about answer files on removable media (not deleted, remove the media before rebooting)
